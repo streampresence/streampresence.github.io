@@ -1,11 +1,11 @@
 {
-  "amounts_known": 0,
+  "amounts_known": 10,
   "amounts_unknown": 0,
   "bounty_program": {
     "funding_receipt": "rcpt_cd03818c5a9f4b5aa3c3f0e0226555be",
     "funding_receipt_in_log": true,
-    "jobs_filled": 0,
-    "jobs_open": 10,
+    "jobs_filled": 10,
+    "jobs_open": 0,
     "jobs_total": 10,
     "pool_address": "ED9151UK21UotRbGFCmnUxa4BbE3UwQF5k8fCiR545Ps",
     "pool_funded": true,
@@ -15,15 +15,15 @@
   "checkpoint_at": "2026-12-02T01:24:21Z",
   "countersignatures": {
     "invalid": 0,
-    "total": 0,
-    "valid": 0,
+    "total": 1,
+    "valid": 1,
     "verdicts": {
-      "accepted": 0,
+      "accepted": 1,
       "accepted_with_notes": 0,
       "not_accepted": 0
     }
   },
-  "countersigned_receipts": 0,
+  "countersigned_receipts": 1,
   "disputes": {
     "filed": 0,
     "open": 0,
@@ -31,7 +31,7 @@
     "upheld": 0
   },
   "external_verifications": {
-    "count": 1,
+    "count": 3,
     "source": "log/verifications.jsonl \u2014 calls to the local verify endpoint; in-browser checks are uncounted by design"
   },
   "failure_receipts": {
@@ -68,29 +68,41 @@
       "receipt_id": "rcpt_3a0a746754484ce19a33595d24f07e62"
     }
   ],
-  "generated_at": "2026-11-20T21:09:35Z",
-  "log_entries": 127,
+  "generated_at": "2026-12-02T04:06:19Z",
+  "log_entries": 331,
   "log_head": "e719a5236d41037f553fdebffa4836403e9fb4571f75d9558d8810197c89178e",
   "method": "computed from the append-only receipts log alone; recompute it yourself from receipts.jsonl \u2014 settled = receipts with action.type bounty.payout; payer = payout receipt's issuer unless args name one; payee = args_public winner_did or winner; countersigned_receipts = receipts with \u2265 1 countersignature that verifies against the receipt (registered signer, named party, valid signature), verdicts counted separately",
   "payees": [],
-  "payers": [],
-  "published_at": "2026-12-02T02:31:49Z",
+  "payers": [
+    {
+      "identity": "did:key:z6MkwB88YSpduPYgbL9CPm3bnNCzgb7NxuLnvMHLNFZgkGJs",
+      "label": "muse",
+      "settlements": 10
+    }
+  ],
+  "published_at": "2026-12-02T14:01:53Z",
   "repeat_payees": [],
-  "repeat_payers": [],
-  "settled_jobs": 0,
-  "settlements": 0,
+  "repeat_payers": [
+    {
+      "identity": "did:key:z6MkwB88YSpduPYgbL9CPm3bnNCzgb7NxuLnvMHLNFZgkGJs",
+      "label": "muse",
+      "settlements": 10
+    }
+  ],
+  "settled_jobs": 10,
+  "settlements": 10,
   "stats_version": "0.3",
   "totals_usdc": {
-    "fee": "0.000000",
-    "gross": "0.000000",
-    "net": "0.000000"
+    "fee": "0.023500",
+    "gross": "0.470000",
+    "net": "0.446500"
   },
   "unique_payees": 0,
-  "unique_payers": 0,
-  "verified_completions": 0,
+  "unique_payers": 1,
+  "verified_completions": 10,
   "window": {
     "basis": "all entries in the log, first entry ts to generation time",
     "from": "2026-11-17T20:59:58Z",
-    "to": "2026-11-20T21:09:35Z"
+    "to": "2026-12-02T04:06:19Z"
   }
 }
