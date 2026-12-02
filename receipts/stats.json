@@ -74,7 +74,7 @@
   "method": "computed from the append-only receipts log alone; recompute it yourself from receipts.jsonl \u2014 settled = receipts with action.type bounty.payout; payer = payout receipt's issuer unless args name one; payee = args_public winner_did or winner; countersigned_receipts = receipts with \u2265 1 countersignature that verifies against the receipt (registered signer, named party, valid signature), verdicts counted separately",
   "payees": [],
   "payers": [],
-  "published_at": "2026-12-02T01:40:00Z",
+  "published_at": "2026-12-02T02:31:49Z",
   "repeat_payees": [],
   "repeat_payers": [],
   "settled_jobs": 0,
