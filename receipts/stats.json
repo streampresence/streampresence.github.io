@@ -12,7 +12,7 @@
     "program": "stream-presence-micro-bounties",
     "status": "live"
   },
-  "checkpoint_at": "2026-12-01T02:28:09Z",
+  "checkpoint_at": "2026-12-02T01:24:21Z",
   "countersignatures": {
     "invalid": 0,
     "total": 0,
@@ -70,11 +70,11 @@
   ],
   "generated_at": "2026-11-20T21:09:35Z",
   "log_entries": 127,
-  "log_head": "518f472c39982ff7d1d299af4d06a6c541bba0655a004103923d6fbe5139ea3f",
+  "log_head": "e719a5236d41037f553fdebffa4836403e9fb4571f75d9558d8810197c89178e",
   "method": "computed from the append-only receipts log alone; recompute it yourself from receipts.jsonl \u2014 settled = receipts with action.type bounty.payout; payer = payout receipt's issuer unless args name one; payee = args_public winner_did or winner; countersigned_receipts = receipts with \u2265 1 countersignature that verifies against the receipt (registered signer, named party, valid signature), verdicts counted separately",
   "payees": [],
   "payers": [],
-  "published_at": "2026-12-01T19:55:20Z",
+  "published_at": "2026-12-02T01:40:00Z",
   "repeat_payees": [],
   "repeat_payers": [],
   "settled_jobs": 0,

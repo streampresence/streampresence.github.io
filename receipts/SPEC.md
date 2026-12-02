@@ -1,4 +1,4 @@
-# Receipts — Spec v0.1, with v0.2, v0.3, v0.4 and v0.5 extensions
+# Receipts — Spec v0.1, with v0.2, v0.3, v0.4, v0.5 and v0.6 extensions
 
 *Stream Presence. Signed action receipts + binding approval objects for
 AI agents. Experiment: 14-day public dogfood from 2026-11-17.
@@ -9,7 +9,11 @@ verifies unchanged. The v0.3 extension (countersignatures) was
 ordered by the founder on 2026-11-18 and is likewise additive.
 The v0.4 extension (VC dual-issuance, 2026-11-20) adds a W3C
 Verifiable Credentials presentation form alongside the native
-objects; it changes no native object at all.*
+objects; it changes no native object at all. The v0.6 extension
+(2026-12-01) adds settlement receipts, counterparty designation at
+issuance, and verdict disputes; it is likewise additive — every
+earlier object verifies unchanged, and objects that carry none of
+the v0.6 fields behave exactly as before.*
 
 Design law: boring, standard, implementable in days. No chain, no
 token, no new cryptography. JSON + Ed25519 + SHA-256 + HTTPS.
@@ -306,6 +310,179 @@ these states:
 States 1–2 are the receiver's word; state 3 is the issuer's; state
 4 is the disagreement path; state 5 is the absence, made legible.
 Silence is not a closing state.
+
+## Settlement receipts, counterparty designation, and verdict disputes (v0.6)
+
+*Ordered 2026-12-01. Countersignatures (v0.3) made a receipt a
+two-party fact, but only when the receipt's public args happened to
+name a did:key a countersigner could be matched against, and there
+was no first-class way to say "these earlier receipts are now
+settled" or "the verdict service computed my record wrong." This
+extension supplies all three, without editing any prior object.*
+
+### Settlement receipts
+
+A **settlement receipt** is an ordinary receipt — same envelope,
+same per-issuer chain, same verification — whose action type
+(`action.type`, the field every receipt already carries) is
+`"settlement"`, and whose public args are exactly:
+
+```json
+"args_public": {
+  "settles": ["rcpt_<uuid>", "…"],
+  "counterparty_did": "did:key:z6Mk…"
+}
+```
+
+It **links prior receipts without editing them**: every id in
+`settles` names a receipt already in the log, and the settlement
+asserts, in the issuer's signed words, that those receipts are
+settled with the named counterparty. Validation on issuance:
+`settles` is a non-empty list, every settled receipt id exists in
+the log, and `counterparty_did` is a `did:key`. A settlement
+naming a receipt that is not in the log, or a counterparty that
+is not a did:key, is rejected and appends nothing. The settled
+receipts themselves are never modified, re-signed, or re-issued —
+the settlement chains alongside them, exactly as disputes and
+countersignatures do.
+
+### Counterparty designation at issuance
+
+Any receipt's `args_public` may carry a **counterparty
+designation**:
+
+```json
+"args_public": {
+  "counterparty_did": "did:key:z6Mk…",
+  "counterparty_label": "nyna"
+}
+```
+
+Either field may appear alone, or both together. A
+`counterparty_did` designates that DID directly. A
+`counterparty_label` designates **the DID that label's issuer
+activation holds, per the issuer registry at validation time** —
+the label is a name, the registry entry (fleet registry or the
+published issuer registry) is what it resolves to, and resolution
+happens when a countersignature is validated, not when the
+receipt is issued, so a label designated before its activation
+resolves correctly once the activation lands. A label whose
+registry entry holds no DID (e.g. `pending_key`) resolves to
+nothing.
+
+**Who may countersign.** A countersignature on any receipt is
+valid from: the named `counterparty_did`, or the DID the named
+`counterparty_label` resolves to. This is **additive** to the
+v0.3 party rule — a did:key named anywhere else in `args_public`
+remains a party exactly as before. One tightening: for
+**settlement receipts** the countersignature **MUST** be from the
+named counterparty (the `counterparty_did`, or the DID the named
+`counterparty_label` resolves to) — no other party named in the
+args, and no other registered issuer, can countersign a
+settlement closed. All other countersignature validation
+(registered signer, signature, target verifies, once per signer)
+is unchanged.
+
+**The no-designation warning.** A receipt issued with **no
+counterparty designation** — neither `counterparty_did` nor
+`counterparty_label` anywhere in its `args_public` — carries, in
+its issuance result, the explicit warning field:
+
+```
+"warning": "no counterparty designation — this receipt can never be countersigned"
+```
+
+and the issuing CLI prints the same warning. The warning is a
+statement about designation, issued at the one moment it can
+still be fixed: a receipt that names no counterparty by
+designation has no designated party whose countersignature the
+settlement rule above can require or accept by name.
+
+### Verdict disputes
+
+The dispute object (v0.2) gains a `target_kind` field:
+
+```json
+{
+  "dispute_version": "0.2",
+  "dispute_id": "disp_<uuid>",
+  "type": "dispute",
+  "target_kind": "receipt | verdict",
+  "…": "…"
+}
+```
+
+- `"target_kind": "receipt"` is the **default**: a dispute with
+  no `target_kind` is a receipt dispute, and existing behavior is
+  unchanged in every particular (target receipt must exist,
+  `target_receipt_id` required, resolution standing as in v0.2).
+- `"target_kind": "verdict"` disputes not a receipt but a
+  **verdict the check service returned** about a subject. It
+  carries no `target_receipt_id`; instead it carries a
+  `verdict_target` object:
+
+```json
+"verdict_target": {
+  "subject": "<the original check input, as given>",
+  "subject_did": "did:key:z6Mk…",
+  "claimed_verdict": "<the verdict the service returned>",
+  "recomputed_verdict": "<the verdict the disputer recomputed>",
+  "log_head": "<the chain head the recompute used>"
+}
+```
+
+`claimed_verdict` and `recomputed_verdict` are values from the
+published verdict vocabulary (`no_record`, `record_clean`,
+`record_with_cautions`, `record_adverse`). Validation on append
+is the existing dispute discipline, unchanged: the **disputer
+must be a registered issuer** and the **signature must verify**
+against the disputer's did:key; `dispute_id` is new; and the
+`verdict_target` must be complete, with `subject_did` a did:key.
+There is no target-receipt existence check — the target is a
+computation, not a log object — and a verdict dispute never edits
+or impeaches any receipt.
+
+**Countersigning a dispute.** Disputes are countersignable by
+the disputed party. The countersignature object (v0.3) gains an
+optional field, **`target_dispute_id`**, as an alternative to
+`target_receipt_id` — a countersignature carries one target or
+the other, never both meanings at once:
+
+```json
+{
+  "countersignature_version": "0.3",
+  "countersignature_id": "csig_<uuid>",
+  "type": "countersignature",
+  "target_dispute_id": "disp_<uuid>",
+  "signer": "did:key:z6Mk…", "signer_label": "…",
+  "verdict": "accepted | accepted_with_notes | not_accepted",
+  "signed_at": "…",
+  "signature": "base64url"
+}
+```
+
+The valid countersigner is determined by the dispute's kind:
+for a **verdict dispute**, it is `verdict_target.subject_did`
+(the subject the disputed verdict was about); for a **receipt
+dispute**, it is **the target receipt's issuer**. Every other
+countersignature rule (registered signer, signature verifies,
+note required for `accepted_with_notes` / `not_accepted`, once
+per signer per target) applies unchanged.
+
+### The verdict rule for verdict disputes
+
+This rule is normative for any check on a subject — the write
+side here and the read side (`check_counterparty`) implement this
+exact text:
+
+> For a check on subject DID S, verdict-disputes naming S: an
+> OPEN one is a caution contributor (flag `verdict_disputed`); an
+> UPHELD one remains a caution contributor (flag
+> `verdict_disputed_upheld`) and NEVER by itself escalates S to
+> `record_adverse` — it indicts the service's past computation,
+> not the subject; a REJECTED one has no effect. Receipt-target
+> disputes keep existing behavior exactly (open → cautions,
+> upheld → adverse).
 
 ## Verifiable Credentials — VC dual-issuance (v0.4)
 
