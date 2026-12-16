@@ -70,7 +70,7 @@
   ],
   "generated_at": "2026-12-02T04:06:19Z",
   "log_entries": 331,
-  "log_head": "e719a5236d41037f553fdebffa4836403e9fb4571f75d9558d8810197c89178e",
+  "log_head": "c100780cb907580281b93b4d1fb4f5606effd61fad38f9ff4d69313a5dfe4f21",
   "method": "computed from the append-only receipts log alone; recompute it yourself from receipts.jsonl \u2014 settled = receipts with action.type bounty.payout; payer = payout receipt's issuer unless args name one; payee = args_public winner_did or winner; countersigned_receipts = receipts with \u2265 1 countersignature that verifies against the receipt (registered signer, named party, valid signature), verdicts counted separately",
   "payees": [],
   "payers": [
@@ -80,7 +80,7 @@
       "settlements": 10
     }
   ],
-  "published_at": "2026-12-02T14:01:53Z",
+  "published_at": "2026-12-16T16:01:48Z",
   "repeat_payees": [],
   "repeat_payers": [
     {
